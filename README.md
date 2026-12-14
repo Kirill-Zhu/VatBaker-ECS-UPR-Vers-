@@ -71,13 +71,37 @@ See [VatUnlit.shader][VatUnlit], [VatSurfaceStandard.shader][VatSurfaceStandard]
 
 | Property name   | Value               |
 | --------------- | ------------------- |
-| _VatPositionTex | Assets/VatBakderOutput/\*/\*.posTex.asset |
-| _VatNormalTex   | Assets/VatBakderOutput/\*/\*.normTex.asset   |
+| _VatPositionTex | Assets/VatBakderOutput/*/*.posTex.asset |
+| _VatNormalTex   | Assets/VatBakderOutput/*/*.normTex.asset   |
 | _VatAnimFps   | Baked animation fps   |
 | _VatAnimLength   | Baked animation length[sec]   |
 
 It is recommended to duplicate the material under Assets/VatBakerOutput and change the shader so that the original property values can be used as they are.
 
+
+# VAT with Unity Entities (ECS)
+
+![](Documentation~/ECS.webp)
+
+This fork includes `VatBaker/VatUnlit_DOTS`, a URP shader for rendering VAT-animated meshes with Unity Entities Graphics (DOTS instancing). The VAT animation is evaluated in the vertex shader; entities can share the same mesh and material.
+
+## Requirements
+
+The sample project uses Unity Editor `6000.4.7f1`, Universal Render Pipeline `17.4.0`, Entities `6.4.0`, and Entities Graphics `6.4.0` (see `ProjectSettings/ProjectVersion.txt` and `Packages/manifest.json`).
+
+## Run the ECS sample
+
+Open `Assets/Scenes/PerformanceTest/PrefomanceTest.unity` in this project and run it. `PrefabsBaker` converts the Rhino prefab for Entities Graphics, and `SpawnSystem` creates a 20 × 50 grid (1,000 entities).
+
+
+## Use the DOTS VAT shader
+
+1. Bake the animation with VatBaker as described above.
+2. Use the mesh that was baked with the VAT data. The shader reads vertex positions by `SV_VertexID`, so the mesh's vertex count and ordering must match the baked data.
+3. Set the material shader to `VatBaker/VatUnlit_DOTS`, then assign `_MainTex`, `_VatPositionTex`, `_VatAnimFps`, and `_VatAnimLength` using the baked assets and animation settings.
+4. Use this material on a prefab rendered through Entities Graphics, then bake and instantiate the prefab as an entity. The included `PrefabsBaker` and `SpawnSystem` show one example.
+
+The DOTS shader is unlit and samples the VAT position texture; it does not sample `_VatNormalTex`. Animation time is based on `_Time.y + _AnimationTimeOffset` and wraps at `_VatAnimLength`. `_AnimationTimeOffset` is declared as a DOTS-instanced material property. The included sample does not assign a per-entity offset, so instances use the material's default offset unless you add an ECS material-property component for it.
 
 
 # Example Asset
@@ -89,4 +113,3 @@ It is recommended to duplicate the material under Assets/VatBakerOutput and chan
 - [Texture Animation: Applying Morphing and Vertex Animation Techniques](https://medium.com/tech-at-wildlife-studios/texture-animation-techniques-1daecb316657)
 - [VertexAnimator](https://github.com/nobnak/VertexAnimator)
 - [Animation-Texture-Baker](https://github.com/sugi-cho/Animation-Texture-Baker)
-
